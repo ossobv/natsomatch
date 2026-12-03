@@ -262,6 +262,16 @@ impl Match {
             });
         }
 
+        // Send cilium-agent logs to bulk_match_firewall, the pod logs contain
+        // the hubble logs we want to make into events.
+        // Filename is overwritten in alloy to remove UUID.
+        if attrs.filename == b"/var/log/pods/kube-system_cilium/cilium-agent.log" {
+            return Ok(Match {
+                // destination: "bulk_match_firewall",
+                subject: format!("bulk.firewall.{tenant}.{section}.{hostname}"),
+            });
+        }
+
         if attrs.systemd_unit == b"aide.service" ||
                 attrs.systemd_unit == b"aidecheck.service" ||
                 attrs.systemd_unit == b"aidecheck.timer" ||
